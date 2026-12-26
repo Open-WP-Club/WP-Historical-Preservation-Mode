@@ -66,7 +66,7 @@ if (get_option('historical_preservation_enabled', false)) {
   add_action('admin_notices', function () {
     echo '<div class="notice notice-warning">
             <p><strong>Historical Preservation Mode is active.</strong> Saving functionality is disabled. 
-            <a href="' . admin_url('options-general.php?page=historical-preservation') . '">Manage Settings</a></p>
+            <a href="' . esc_url(admin_url('options-general.php?page=historical-preservation')) . '">Manage Settings</a></p>
         </div>';
   });
 
