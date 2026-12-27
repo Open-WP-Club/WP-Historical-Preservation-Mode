@@ -4,7 +4,7 @@
  * Plugin Name:             Historical Preservation Mode
  * Plugin URI:              https://github.com/Open-WP-Club/wp-historical-preservation-mode/
  * Description:             Disables saving functionality across WordPress admin for historical preservation.
- * Version:                 1.0.0
+ * Version:                 1.1.0
  * Author:                  Open WP Club
  * Author URI:              https://openwpclub.com
  * License:                 GPL-2.0 License
@@ -70,38 +70,38 @@ if (get_option('historical_preservation_enabled', false)) {
         </div>';
   });
 
-  // Add JS to disable buttons and forms
+  // Add JS to disable buttons and forms. Every admin <body> has the class
+  // wp-core-ui, so only this plugin's own settings form is left alone.
   add_action('admin_footer', function () {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check.
     if (isset($_GET['page']) && $_GET['page'] === 'historical-preservation') {
       return;
     }
   ?>
     <script>
       document.addEventListener('DOMContentLoaded', function() {
-        // Disable all submit buttons except in our settings
-        const buttons = document.querySelectorAll('input[type="submit"], button[type="submit"], .button-primary, .button');
-        buttons.forEach(function(button) {
-          if (!button.closest('.wp-core-ui')) {
+        var exempt = function(el) { return el.closest('#adminmenu, #wpadminbar, #screen-meta, #screen-meta-links, .search-box, form[method="get"], form:not([method])'); };
+
+        // Disable all submit buttons, except search and filter forms
+        document.querySelectorAll('input[type="submit"], button[type="submit"], .button-primary').forEach(function(button) {
+          if (!exempt(button)) {
             button.disabled = true;
             button.classList.add('disabled');
           }
         });
 
-        // Disable form submissions
-        const forms = document.querySelectorAll('form');
-        forms.forEach(function(form) {
-          if (!form.closest('.wp-core-ui')) {
-            form.onsubmit = function(e) {
+        // Disable form submissions that change something (POST)
+        document.querySelectorAll('form[method="post" i]').forEach(function(form) {
+          if (!exempt(form)) {
+            form.addEventListener('submit', function(e) {
               e.preventDefault();
               alert('Site is in historical preservation mode. Saving is disabled.');
-              return false;
-            };
+            });
           }
         });
 
         // Disable quick edit links
-        const quickEditLinks = document.querySelectorAll('.editinline');
-        quickEditLinks.forEach(function(link) {
+        document.querySelectorAll('.editinline').forEach(function(link) {
           link.style.display = 'none';
         });
 
@@ -112,47 +112,71 @@ if (get_option('historical_preservation_enabled', false)) {
           });
         }
 
-        // Add disabled attribute to common inputs
-        const inputs = document.querySelectorAll('input[type="text"], textarea, select');
-        inputs.forEach(function(input) {
-          if (!input.closest('.wp-core-ui')) {
+        // Lock saving in the block editor
+        if (window.wp && wp.data && wp.data.dispatch('core/editor')) {
+          wp.data.dispatch('core/editor').lockPostSaving('historical-preservation');
+          wp.data.dispatch('core/editor').lockPostAutosaving && wp.data.dispatch('core/editor').lockPostAutosaving('historical-preservation');
+        }
+
+        // Make the fields of POST forms read-only
+        document.querySelectorAll('form[method="post" i] input[type="text"], form[method="post" i] textarea, form[method="post" i] select').forEach(function(input) {
+          if (!exempt(input)) {
             input.readOnly = true;
           }
         });
 
         // Style disabled elements
-        const style = document.createElement('style');
-        style.textContent = `
-                button:disabled,
-                input:disabled,
-                .button.disabled {
-                    opacity: 0.6 !important;
-                    cursor: not-allowed !important;
-                }
-                .readonly {
-                    background-color: #f0f0f1 !important;
-                }
-            `;
+        var style = document.createElement('style');
+        style.textContent = 'button:disabled, input:disabled, .button.disabled { opacity: 0.6 !important; cursor: not-allowed !important; }';
         document.head.appendChild(style);
       });
     </script>
 <?php
   });
 
-  // Prevent form submissions server-side as backup
-  add_action('admin_init', function () {
+  $historical_preservation_blocked = function () {
+    wp_die(
+      'Saving is disabled - Site is in historical preservation mode.',
+      'Action Blocked',
+      array('response' => 403, 'back_link' => true)
+    );
+  };
+
+  // Block saving server-side: admin forms and admin-ajax requests of
+  // logged-in users. Visitors' own AJAX requests (comments, contact forms)
+  // and the heartbeat still work.
+  add_action('admin_init', function () use ($historical_preservation_blocked) {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check.
     if (isset($_GET['page']) && $_GET['page'] === 'historical-preservation') {
       return;
     }
-
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-      wp_die(
-        'Saving is disabled - Site is in historical preservation mode.',
-        'Action Blocked',
-        array('response' => 403, 'back_link' => true)
-      );
+    if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST') {
+      return;
     }
+    if (wp_doing_ajax()) {
+      // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only the action name is read, to let the heartbeat through.
+      $action = isset($_REQUEST['action']) ? sanitize_key(wp_unslash($_REQUEST['action'])) : '';
+      if (!is_user_logged_in() || $action === 'heartbeat') {
+        return;
+      }
+    }
+    $historical_preservation_blocked();
   });
+
+  // The block editor, and anything else that edits content, saves through
+  // the REST API, which never runs admin_init.
+  add_filter('rest_pre_dispatch', function ($result, $server, $request) {
+    if ($result !== null || in_array($request->get_method(), array('GET', 'HEAD', 'OPTIONS'), true)) {
+      return $result;
+    }
+    if (!current_user_can('edit_posts')) {
+      return $result; // Visitors' requests, such as a shop cart, are not edits.
+    }
+    return new WP_Error('historical_preservation', 'Saving is disabled - Site is in historical preservation mode.', array('status' => 403));
+  }, 10, 3);
+
+  // XML-RPC clients edit content too.
+  add_filter('xmlrpc_enabled', '__return_false');
 }
 
 // Activation hook
