@@ -32,6 +32,7 @@ add_action('admin_menu', function () {
 
       if (isset($_POST['historical_preservation_submit']) && check_admin_referer('historical_preservation_nonce')) {
         update_option('historical_preservation_enabled', isset($_POST['historical_preservation_enabled']));
+        update_option('historical_preservation_keep_data', isset($_POST['historical_preservation_keep_data']) ? 'yes' : 'no');
         echo '<div class="notice notice-success"><p>Settings saved.</p></div>';
       }
 
@@ -50,6 +51,16 @@ add_action('admin_menu', function () {
                   <?php checked($is_enabled); ?>>
                 Disable saving functionality across the site
               </label>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><?php esc_html_e( 'Uninstall', 'wp-historical-preservation' ); ?></th>
+            <td>
+              <label>
+                <input type="checkbox" name="historical_preservation_keep_data" value="yes" <?php checked( 'yes', get_option( 'historical_preservation_keep_data' ) ); ?> />
+                <?php esc_html_e( 'Keep data when the plugin is deleted', 'wp-historical-preservation' ); ?>
+              </label>
+              <p class="description"><?php esc_html_e( 'When unticked, deleting the plugin from the Plugins screen also removes its settings and data.', 'wp-historical-preservation' ); ?></p>
             </td>
           </tr>
         </table>
