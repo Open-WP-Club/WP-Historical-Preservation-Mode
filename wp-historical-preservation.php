@@ -4,7 +4,7 @@
  * Plugin Name:             Historical Preservation Mode
  * Plugin URI:              https://github.com/Open-WP-Club/wp-historical-preservation-mode/
  * Description:             Disables saving functionality across WordPress admin for historical preservation.
- * Version:                 1.1.0
+ * Version:                 1.2.0
  * Author:                  Open WP Club
  * Author URI:              https://openwpclub.com
  * License:                 GPL-2.0 License
