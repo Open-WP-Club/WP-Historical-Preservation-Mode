@@ -1,0 +1,7 @@
+includes:
+	- vendor/openwpclub/dev-tools/phpstan/openwpclub.neon
+
+parameters:
+	paths:
+		- wp-historical-preservation.php
+		- uninstall.php
