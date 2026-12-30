@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<ruleset name="wp-historical-preservation">
+	<description>Coding standard for wp-historical-preservation: the shared Open WP Club rules.</description>
+
+	<file>wp-historical-preservation.php</file>
+	<file>uninstall.php</file>
+
+	<rule ref="OpenWPClub"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wp-historical-preservation"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="wp_historical_preservation"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

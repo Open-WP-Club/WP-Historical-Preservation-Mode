@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpcs-baseline version="3.13.6">
+<violation file="uninstall.php" sniff="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound" signature="fe6699ed59456bc69ed28fc1972b30c9cbdb0693"/>
+<violation file="uninstall.php" sniff="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound" signature="7f04efb30f65be4fd4e377beda757c1c8b955d5e"/>
+<violation file="wp-historical-preservation.php" sniff="WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound" signature="1ffe5bab2482d67f6eee637174f2153ae691cc26"/>
+<violation file="wp-historical-preservation.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="41058bae082628516ac4950a1e056f77c7228805"/>
+<violation file="wp-historical-preservation.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="601b36eb1c85a31ad4182c1ce6dea81ceacf7902"/>
+<violation file="wp-historical-preservation.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="a5d2f8b9ee0a8c295b339e33b320ba75e8620564"/>
+<violation file="wp-historical-preservation.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="a757ae890041f3b39c996b7c8043bff2f1c8a14f"/>
+<violation file="wp-historical-preservation.php" sniff="WordPress.Security.NonceVerification.Recommended" signature="b7402a8411146e83742234f8c2a6f8679d5fa327"/>
+</phpcs-baseline>
+
