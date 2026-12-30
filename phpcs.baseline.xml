@@ -7,6 +7,5 @@
 <violation file="wp-historical-preservation.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="601b36eb1c85a31ad4182c1ce6dea81ceacf7902"/>
 <violation file="wp-historical-preservation.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="a5d2f8b9ee0a8c295b339e33b320ba75e8620564"/>
 <violation file="wp-historical-preservation.php" sniff="WordPress.PHP.YodaConditions.NotYoda" signature="a757ae890041f3b39c996b7c8043bff2f1c8a14f"/>
-<violation file="wp-historical-preservation.php" sniff="WordPress.Security.NonceVerification.Recommended" signature="b7402a8411146e83742234f8c2a6f8679d5fa327"/>
 </phpcs-baseline>
 

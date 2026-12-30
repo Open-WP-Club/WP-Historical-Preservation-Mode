@@ -181,7 +181,7 @@ if ( get_option( 'historical_preservation_enabled', false ) ) {
 				return;
 			}
 			if ( wp_doing_ajax() ) {
-			  // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only the action name is read, to let the heartbeat through.
+				// phpcs:ignore WordPress.Security.NonceVerification -- Only the action name is read, to let the heartbeat through.
 				$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '';
 				if ( ! is_user_logged_in() || $action === 'heartbeat' ) {
 					return;
